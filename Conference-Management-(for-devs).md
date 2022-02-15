@@ -7,6 +7,12 @@ In Strive we use the Mediator pattern to execute commands and publish events. [M
 ### Dependency Injection (DI)
 [Autofac](https://autofac.org/) is used as dependency injection container. Every project contains a Module class in the main directory which registers the services provided by this class.
 
+### Logging
+Logging is handled by `Microsoft.Extensions.Logging.Abstractions`, which is currently implemented by [Serilog](https://serilog.net/).
+
+### No state except in repositories
+As it should be possible to use Strive with load balancing, do not keep any state in instances. Use the key value repositories for temporary state and the database to persist objects. Some applies for timers, locks, etc.
+
 ## Structure
 The conference management is split into three main projects:
 - Strive (presentation layer)
@@ -58,4 +64,32 @@ The `Type` must be assigned to the DTO class you just created. The `Id` must be 
 
 For simplication, there exists the `SynchronizedObjectProvider<T>` class which automatically fills the `Type` and `SynchronizedObjectProviderForAll<T>` which returns the same object id for every participant (when you only have a single instance for everyone).
 
-`SynchronizedObjectProvider<T>` is automatically registered in the DI Container, but you cannot keep any state as a new instance may be created or the same provider may be reused for different conferences.
+`SynchronizedObjectProvider<T>` is automatically registered in the DI Container, but you cannot keep any state as a new instance may be created or the same provider may be reused for different conferences. Use repositories for that.
+
+
+### Infrastructure Layer (Strive.Infrastructure)
+This layer connects the business layer to actual implementations of services (databases, etc.).
+
+Directories:
+- `Auth` services for authentication
+- `Data` classes for persistence, currently implemented by MongoDB
+- `Extensions` some extensions used in the infrastructure layer
+- `KeyValue` implementation of state repositories, currently implemented by Redis (actually, there is another abstraction for integration tests)
+- `Scheduler` used for scheduling notifications (for timers etc.)
+- `Serialization` important classes for Json and Bson serialization for some objects
+- `Sfu` some classes to handle the connection to the SFU
+- `Utilities` some utilities used in the infrastructure and presentation layer
+
+### Presentation layer
+
+Directories:
+- `Auth` provides utilities for authentication
+- `Config` configuration classes for serveral services
+- `Controllers` Http Api
+- `Extensions` extensions for the presentation layer
+- `Hubs` SignalR Hubs used for real time communication
+- `Messaging` handlers for RabbitMQ [MassTransit](https://masstransit-project.com/)
+- `Models` DTOs for http requests and responses including validators
+- `Presenters` used to map data from databases to dtos for users
+- `Services` basic services for the presentation layer
+- `Utilities` basic utilities for the presentation layer
