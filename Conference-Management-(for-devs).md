@@ -80,7 +80,7 @@ Directories:
 - `Sfu` some classes to handle the connection to the SFU
 - `Utilities` some utilities used in the infrastructure and presentation layer
 
-### Presentation layer
+### Presentation layer (Strive)
 
 Directories:
 - `Auth` provides utilities for authentication
